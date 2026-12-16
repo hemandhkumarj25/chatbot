@@ -1,0 +1,28 @@
+{
+  "name": "doc-qa-chatbot",
+  "version": "1.0.0",
+  "description": "RAG document Q&A chatbot: Node.js + FAISS/Pinecone + Claude",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "ingest": "node src/cli.js ingest",
+    "ask": "node src/cli.js ask",
+    "chat": "node src/cli.js chat"
+  },
+  "keywords": ["rag", "chatbot", "faiss", "pinecone", "claude"],
+  "license": "ISC",
+  "engines": { "node": ">=20" },
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@pinecone-database/pinecone": "^9.2.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "faiss-node": "^0.5.1",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "pdf-parse": "^1.1.1"
+  }
+}
