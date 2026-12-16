@@ -47,6 +47,27 @@ export async function ingestDocument(buffer, filename) {
   return doc;
 }
 
+/**
+ * Load the files in backend/samples/ when the library is empty, so a fresh deployment
+ * (e.g. Render's free plan, whose disk resets on restart) always has something to ask about.
+ */
+export async function seedSamplesIfEmpty() {
+  if (!config.seedSamples || listDocuments().length > 0) return [];
+  const dir = config.samplesDir;
+  if (!fs.existsSync(dir)) return [];
+  const added = [];
+  for (const name of fs.readdirSync(dir).sort()) {
+    const file = path.join(dir, name);
+    if (!fs.statSync(file).isFile()) continue;
+    try {
+      added.push(await ingestDocument(fs.readFileSync(file), name));
+    } catch (err) {
+      console.warn(`Could not load sample ${name}: ${err.message}`);
+    }
+  }
+  return added;
+}
+
 export async function deleteDocument(docId) {
   const store = await getVectorStore();
   const removed = await store.deleteDocument(docId);

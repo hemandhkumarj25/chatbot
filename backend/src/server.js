@@ -3,7 +3,7 @@ import express from "express";
 import multer from "multer";
 import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
-import { ingestDocument, deleteDocument, listDocuments } from "./ingest.js";
+import { ingestDocument, deleteDocument, listDocuments, seedSamplesIfEmpty } from "./ingest.js";
 import { answer, LLMError } from "./rag.js";
 import { getVectorStore } from "./vectorstore/index.js";
 import { SUPPORTED_EXTENSIONS } from "./loaders.js";
@@ -90,4 +90,8 @@ app.post("/api/chat", async (req, res) => {
 await getVectorStore();
 app.listen(config.port, () => {
   console.log(`Doc Q&A chatbot running at http://localhost:${config.port}  (vector store: ${config.vectorStore}, model: ${activeModel})`);
+  // After listening, so health checks pass while the embedding model downloads on a fresh host.
+  seedSamplesIfEmpty()
+    .then((docs) => docs.length && console.log(`Loaded ${docs.length} sample document(s): ${docs.map((d) => d.name).join(", ")}`))
+    .catch((err) => console.warn("Sample seeding failed:", err.message));
 });

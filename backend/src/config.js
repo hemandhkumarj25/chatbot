@@ -17,6 +17,9 @@ export const config = {
   frontendDir: ["", "none", "false"].includes((process.env.FRONTEND_DIR ?? "../frontend").trim().toLowerCase())
     ? null
     : path.resolve(backendDir, process.env.FRONTEND_DIR || "../frontend"),
+  // Load backend/samples/ at startup when the library is empty (SEED_SAMPLES=false to turn off)
+  seedSamples: !["false", "0", "no"].includes((process.env.SEED_SAMPLES || "").trim().toLowerCase()),
+  samplesDir: path.join(backendDir, "samples"),
   // Other sites allowed to call this API (comma-separated origins), e.g. https://you.github.io
   corsOrigins: list(process.env.CORS_ORIGINS),
 
