@@ -1,10 +1,21 @@
-import "dotenv/config";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
+
+// backend/ — so .env and data/ are found no matter which folder the server is started from.
+const backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+dotenv.config({ path: path.join(backendDir, ".env") });
 
 const int = (v, d) => (v === undefined || v === "" ? d : parseInt(v, 10));
+const list = (v) => (v || "").split(",").map((s) => s.trim()).filter(Boolean);
 
 export const config = {
   port: int(process.env.PORT, 3000),
+
+  // Frontend: served from ../frontend unless FRONTEND_DIR="" (API only, frontend hosted elsewhere)
+  frontendDir: process.env.FRONTEND_DIR === "" ? null : path.resolve(backendDir, process.env.FRONTEND_DIR || "../frontend"),
+  // Other sites allowed to call this API (comma-separated origins), e.g. https://you.github.io
+  corsOrigins: list(process.env.CORS_ORIGINS),
 
   // LLM provider for answers: "claude" (default), "gemini" or "openai"
   provider: (process.env.LLM_PROVIDER || "claude").toLowerCase(),
@@ -38,7 +49,7 @@ export const config = {
 
   // Vector store: "faiss" (local, default) or "pinecone"
   vectorStore: (process.env.VECTOR_STORE || "faiss").toLowerCase(),
-  dataDir: path.resolve(process.env.DATA_DIR || "./data"),
+  dataDir: path.resolve(backendDir, process.env.DATA_DIR || "./data"),
   pinecone: {
     apiKey: process.env.PINECONE_API_KEY,
     index: process.env.PINECONE_INDEX || "doc-qa",

@@ -1,5 +1,4 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import fs from "node:fs";
 import express from "express";
 import multer from "multer";
 import Anthropic from "@anthropic-ai/sdk";
@@ -9,13 +8,25 @@ import { answer, LLMError } from "./rag.js";
 import { getVectorStore } from "./vectorstore/index.js";
 import { SUPPORTED_EXTENSIONS } from "./loaders.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const activeModel = { gemini: config.gemini.model, openai: config.openai.model }[config.provider] ?? config.model;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
 
+// CORS: only for origins listed in CORS_ORIGINS (a separately hosted frontend).
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && (config.corsOrigins.includes(origin) || config.corsOrigins.includes("*"))) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+  }
+  next();
+});
+
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(here, "..", "public")));
+if (config.frontendDir && fs.existsSync(config.frontendDir)) app.use(express.static(config.frontendDir));
 
 app.get("/api/health", (_req, res) =>
   res.json({ ok: true, model: activeModel, vectorStore: config.vectorStore, supported: SUPPORTED_EXTENSIONS }),
