@@ -27,6 +27,7 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: "1mb" }));
 if (config.frontendDir && fs.existsSync(config.frontendDir)) app.use(express.static(config.frontendDir));
+else app.get("/", (_req, res) => res.json({ ok: true, service: "doc-qa-chatbot API", endpoints: ["/api/health", "/api/documents", "/api/chat"] }));
 
 app.get("/api/health", (_req, res) =>
   res.json({ ok: true, model: activeModel, vectorStore: config.vectorStore, supported: SUPPORTED_EXTENSIONS }),

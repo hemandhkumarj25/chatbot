@@ -27,3 +27,6 @@ services:
         sync: false
       - key: VECTOR_STORE
         value: faiss
+      # API only: the frontend is hosted on Netlify
+      - key: FRONTEND_DIR
+        value: none

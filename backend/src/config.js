@@ -13,7 +13,10 @@ export const config = {
   port: int(process.env.PORT, 3000),
 
   // Frontend: served from ../frontend unless FRONTEND_DIR="" (API only, frontend hosted elsewhere)
-  frontendDir: process.env.FRONTEND_DIR === "" ? null : path.resolve(backendDir, process.env.FRONTEND_DIR || "../frontend"),
+  // FRONTEND_DIR="" or "none" = API only.
+  frontendDir: ["", "none", "false"].includes((process.env.FRONTEND_DIR ?? "../frontend").trim().toLowerCase())
+    ? null
+    : path.resolve(backendDir, process.env.FRONTEND_DIR || "../frontend"),
   // Other sites allowed to call this API (comma-separated origins), e.g. https://you.github.io
   corsOrigins: list(process.env.CORS_ORIGINS),
 
