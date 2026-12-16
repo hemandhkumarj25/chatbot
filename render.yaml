@@ -1,0 +1,29 @@
+# Render Blueprint for the backend API.
+# In Render: New + > Blueprint > pick this repo. Secrets marked `sync: false` are asked for in the dashboard.
+services:
+  - type: web
+    name: doc-qa-chatbot-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: LLM_PROVIDER
+        value: openai # claude | gemini | openai
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # The Netlify site's address, e.g. https://your-site.netlify.app (comma-separate several)
+      - key: CORS_ORIGINS
+        sync: false
+      - key: VECTOR_STORE
+        value: faiss
