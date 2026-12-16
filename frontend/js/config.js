@@ -5,5 +5,6 @@
 //   "https://your-backend.example.com" -> when this frontend is hosted separately (GitHub Pages, Netlify, ...).
 //   Then also add this site's address to CORS_ORIGINS in backend/.env.
 window.APP_CONFIG = {
-  apiBaseUrl: "",
+  // Empty when the page is served by the backend itself (local `npm start`, or the Render URL directly).
+  apiBaseUrl: location.hostname.endsWith(".netlify.app") ? "https://chatbot-wly2.onrender.com" : "",
 };
